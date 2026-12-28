@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game style quiz</title>
+<meta name="claude:search" content="A picture quiz for planning how a Roblox game should look. You pick from Roblox screenshots and rendered pictures of maps, pets, characters, shops, effects, menus and fonts, from simple to insane, and it writes a full build prompt for an AI plus a style pack with your chosen reference pictures. Bright toy-like design with big image cards. Also called a game style picker, art direction quiz or visual preference test.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Titan+One&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<main id="start">
+  <section class="hero">
+    <div class="slices" id="slices" role="img" aria-label="One village shown in seven different art styles"></div>
+    <div class="hero-text">
+      <h1>Game style quiz</h1>
+      <p>Pick the pictures you love. Get a pack that shows your AI exactly how to build your game.</p>
+      <ol class="steps">
+        <li>Type your game’s name and what you do in it.</li>
+        <li>Pick up to five pictures on each question. Your first pick counts most.</li>
+        <li id="step3">Copy the prompt and give it to your AI.</li>
+      </ol>
+    </div>
+  </section>
+  <section class="setup">
+    <form id="setup">
+      <h2>Start a new game</h2>
+      <label for="g-name">Game name</label>
+      <input id="g-name" maxlength="60" autocomplete="off" placeholder="Launch a pet">
+      <label for="g-idea">What do you do in it?</label>
+      <textarea id="g-idea" rows="3" maxlength="900" placeholder="You launch pets out of a cannon, collect coins where they land, and buy better cannons."></textarea>
+      <label for="g-refs">Games it should feel like <span>(you can skip this)</span></label>
+      <input id="g-refs" maxlength="200" autocomplete="off">
+      <div class="modes">
+        <button type="submit" value="full" class="big"><b>Full quiz</b><span id="full-n"></span></button>
+        <button type="submit" value="quick" class="big second"><b>Quick quiz</b><span id="quick-n"></span></button>
+      </div>
+    </form>
+    <div class="saved">
+      <h2>Your games</h2>
+      <ul id="saved"></ul>
+      <p id="saved-none">Finished and half-finished quizzes show up here, saved in this browser.</p>
+      <details>
+        <summary>Open a game from a code</summary>
+        <label for="code-in">Paste the code here</label>
+        <textarea id="code-in" rows="3" autocomplete="off"></textarea>
+        <button type="button" id="code-open">Open it</button>
+        <p id="code-msg" role="status"></p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<main id="quiz" hidden>
+  <header class="bar">
+    <button type="button" id="home" class="plain">Save and exit</button>
+    <div class="prog"><i id="prog"></i></div>
+    <button type="button" id="jump" class="plain" aria-expanded="false" aria-controls="list"></button>
+  </header>
+  <nav id="list" aria-label="All questions" hidden></nav>
+  <div class="ask">
+    <h1 id="q" tabindex="-1"></h1>
+    <p id="hint"></p>
+  </div>
+  <div id="ends" class="ends" aria-hidden="true"><span>Simple</span><i></i><span>Insane</span></div>
+  <div id="body"></div>
+  <div class="extra" id="extra">
+    <div class="opts">
+      <button type="button" id="ai" aria-pressed="false">Let the AI choose</button>
+      <button type="button" id="none" aria-pressed="false">My game doesn’t have this</button>
+      <button type="button" id="same" hidden></button>
+    </div>
+    <label for="note">Anything to add about this? <span>(you can skip this)</span></label>
+    <input id="note" maxlength="300" autocomplete="off">
+  </div>
+  <footer class="tray">
+    <button type="button" id="back">Back</button>
+    <div id="picked" aria-live="polite"></div>
+    <button type="button" id="next" class="go">Next</button>
+  </footer>
+</main>
+
+<main id="result" hidden>
+  <section class="top">
+    <div>
+      <h1 id="r-name"></h1>
+      <p id="r-sum"></p>
+    </div>
+    <div class="acts">
+      <button type="button" id="zip" class="big" hidden><b>Download style pack</b><span>Prompt, pictures, colours and script in one ZIP</span></button>
+      <button type="button" id="copy" class="big second"><b>Copy the prompt</b><span id="copy-sub">Then paste it into your AI</span></button>
+      <p id="r-msg" role="status"></p>
+    </div>
+  </section>
+  <section class="how" id="how">
+    <h2>Give it to your AI</h2>
+    <ol>
+      <li><b>Download the style pack</b> and drop the ZIP into your AI chat, or unzip it into your project folder.</li>
+      <li><b>Say this:</b> “Read START-HERE.md and build it.” <button type="button" id="say">Copy</button></li>
+      <li><b>Check it against your board below.</b> If something is off, name the picture whose style it should match.</li>
+    </ol>
+  </section>
+  <section class="clash" id="clash" hidden><h2>Picks that pull in different directions</h2><ul id="clashes"></ul></section>
+  <section>
+    <h2>Your style board</h2>
+    <div id="board"></div>
+  </section>
+  <section class="text">
+    <h2>What your AI will read</h2>
+    <fieldset id="how-build">
+      <legend>How should it build?</legend>
+      <label><input type="radio" name="shot" id="shot-all" value="all"> Everything in one go</label>
+      <label><input type="radio" name="shot" id="shot-sample" value="sample"> Show me a small sample first</label>
+    </fieldset>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="paper"><button type="button" id="copy-tab">Copy</button><pre id="out" tabindex="0"></pre></div>
+  </section>
+  <section class="end">
+    <button type="button" id="edit">Change my answers</button>
+    <button type="button" id="sheet" hidden>Save style board as a picture</button>
+    <button type="button" id="code">Copy game code</button>
+    <button type="button" id="again">Start another game</button>
+    <p>A game code lets a friend open the same answers on their own computer.</p>
+  </section>
+</main>
+
+<dialog id="look" aria-labelledby="look-n">
+  <img id="look-i" alt="">
+  <div class="look-t"><h2 id="look-n"></h2><p id="look-d"></p></div>
+  <div class="look-b"><button type="button" id="look-p">Previous</button><button type="button" id="look-x">Next</button><button type="button" id="look-c" class="go">Pick</button><button type="button" id="look-q">Close</button></div>
+</dialog>
+
+<script src="js/questions.js"></script>
+<script src="js/music.js"></script>
+<script src="js/prompt.js"></script>
+<script src="js/pack.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
